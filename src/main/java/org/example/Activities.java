@@ -8,29 +8,25 @@ import java.util.ArrayList;
 
 public class Activities {
     private ArrayList<Activity> activities = new ArrayList<>();
-    private Calculator totalDistanceCalculator = new TotalDistanceCalculator();
-    private double totalDistance;
 
     public Activities(NodeList nodes) {
         System.out.println("Activities");
         ArrayListConverter<Activity> converter = new ArrayListConverter<>(nodes, node -> new Activity(node));
         activities = converter.getList();
-        System.out.println(test(activities));
-        //System.out.println("size " + activities.size());
-        totalDistance = test(activities);
+
+        test();
     }
 
-        public double test(ArrayList<Activity> ac){
-            double sum = 0;
-            for (Activity activity : ac) {
-                Double value = (Double) totalDistanceCalculator.calculate(activity);
-                if (value != null) {
-                    sum += value; // unbox safely
-                }
+    private void test(){
+        for(Activity activity : activities){
+            System.out.println(activity.getSport());
+            System.out.println(activity.getTotalDistance());
+            System.out.println(activity.getAvgHeartRate());
 
-            }
-            return sum;
+            System.out.println("\n");
         }
+    }
+
 }
 
 
