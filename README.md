@@ -1,110 +1,368 @@
-# CoachFitness
 
-# A Java application for analyzing fitness activities from TCX files.  
-- It reads and processes activity data—including Laps, Trackpoints, Distance, Time, Speed, etc.
-- Lets user add activities manually.
-- Provides insights such as total distance, duration, average speed, pace, etc.
-- It calculates the calories burned during your workout.
-- Lets the user set a daily calorie-burning goal and shows whether the goal has been achieved.
-- Computes and evaluates VO2Max values.
-- Analyzes HR Zones. 
-- Both CLI and GUI implementations completed.
+<p align="center">
+  <img src="src/main/resources/FitnessLogo.png" alt="FitBuddy Logo" width="220"/>
+</p>
 
-# Class Overview
-- **Main**: Application entry point. Runs the CLI when arguments are provided; otherwise, starts the GUI.
+<h1 align="center">FitBuddy</h1>
 
-## Application Model
-### XML File Reading
-- **ArgumentReader**: Parses command-line arguments, separates user specifics (weight, age, sex) from XML file names, and loads all activities from the given files.
-- **XMLFileReader**: Reads XML files and converts `<Activity>` nodes into `Activity` objects, supporting single or multiple file processing.
-- **ArrayListConverter**: A generic utility class that converts a `NodeList` into an `ArrayList` of objects of type `E` using a provided mapping function.
+<p align="center">
+  <strong>A Java-based fitness activity analysis application.</strong>
+  <br/>
+  Import, analyze, and evaluate your workouts with detailed performance metrics.
+</p>
 
-- **Activities**: Holds a list of `Activity` objects. Can be created empty or from a `NodeList`, converting each node into an `Activity`.
-- **Activity**: Represents a single sport activity. Stores a list of `Laps`, can be built from an XML node or manually, and calculates metrics (distance, time, heart rate, pace, speed).
-- **Laps**: Represents a lap in an activity. Stores a list of `Tracks`, distance in meters, and total time in seconds, all parsed from XML.
-- **Tracks**: Holds a list of `Trackpoints` for a lap, parsed from XML.
-- **Trackpoints**: Stores a single trackpoint's data (time, position, altitude, distance, speed, heart rate, cadence) parsed from XML.
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white" alt="Java 21"/>
+  <img src="https://img.shields.io/badge/Apache%20Maven-Build%20Tool-C71A36?logo=apachemaven&logoColor=white" alt="Maven"/>
+  <img src="https://img.shields.io/badge/Java%20Swing-GUI-blue?logo=java&logoColor=white" alt="Java Swing"/>
+  <img src="https://img.shields.io/badge/XML-TCX%20Parsing-006699?logo=xml&logoColor=white" alt="XML"/>
+</p>
 
-### Calculating Output Values
-- **Calculator<T>**: Generic interface for calculating values from an `Activity`.  
-  Classes that implement this interface include:  
-- `TotalDistanceCalculator`: Returns the total distance, either summed from all `Laps` or taken from the last `DistanceMeters` value of the final `Trackpoint`.  
-- `TotalTimeCalculator`: Returns the total time of the activity, summed from all `Laps` (in seconds).  
-- `AvgHeartRateBpmCalculator`: Computes the average heart rate by summing the heart rate from each `Lap` and dividing by the number of laps.  
-- `MinPaceCalculator`: Calculates the minimum pace using the formula `pace = 1000 / speed * 60` (minutes per kilometer).  
-- `MaxPaceCalculator`: Calculates the maximum pace using the same formula.
- 
-- **VO2max**: Calculates an individual’s VO2 max using age and resting heart rate, estimates calories burned based on it, and provides a performance evaluation.
+---
 
-### Calorie Calculation
-**CalorieCalculator**: Calculates calories burned for an activity using data from the activity itself and user-specific information.  
-- Supports **two calculation methods**:  
-    1. **Heart rate-based formula**: Uses user sex, age, weight, and average heart rate (`hbpm`) from the activity.  
-       - Female formula: `((-20.4022 + 0.4472*hbpm + 0.1263*weight + 0.074*age) * time) / 4.184`  
-       - Male formula: `((-55.0969 + 0.6309*hbpm + 0.1966*weight + 0.2017*age) * time) / 4.184`  
-    2. **MET-based formula**: Uses MET values, user weight, and activity duration.  
-       - Formula: `calories = MET * weight * (time / 60)`  
-- Provides `calculateCaloriesForGUI(Activity a, ViewUI view)` to compute calories based on **GUI input**.
-**METValuesHashMap**: Stores MET (Metabolic Equivalent of Task) values for different sports and provides a default value of 3.5 for any unlisted activities.
+## Overview
 
-### Helper Classes
-**DailyGoalAchievementLogic** Aggregates daily calories from activities and updates a map with the date (`yyyy-MM-dd`) as key and total calories as value.
+**FitBuddy** is a Java application designed to process, analyze, and evaluate physical fitness activities using data exported in the **Training Center XML (TCX)** format.
 
-## Application View
+The application extracts workout information, processes activity metrics, and generates meaningful performance statistics. It supports both a Command-Line Interface (CLI) and a Graphical User Interface (GUI), allowing users to interact with their fitness data through different execution modes.
 
-- **ViewUI**: Main Swing GUI for the program using a `CardLayout`.  
-  - Uses a **CardLayout** to switch between panels (cards):  
-    1. **WelcomeCard (Card0)**: Displays a start button to begin the workflow.  
-    2. **InputCard (Card1)**: Collects user profile information (weight, age, sex, daily goal).  
-    3. **FormulaCard (Card2)**: Allows the user to select calculation options or formulas.  
-    4. **OutputCard (Card3)**: Displays the results of the calculations.  
-  - Includes **navigation buttons** (`Next`) to move between cards.
+In addition to analyzing imported activities, FitBuddy allows users to manually register workouts, calculate calories burned, evaluate cardiovascular performance, and monitor daily calorie-burning goals.
 
-- **Decorator GUI structure**: Cards are wrapped in panels to add logos, buttons, and layout enhancements, extending functionality without changing the card classes themselves
+## Key Features
 
- ## Application Controller
-- **ControllerUI**: This class manages all user interactions and connects the GUI with the app’s logic.  
+- **TCX File Processing:** Import and parse fitness activities from TCX files using XML processing.
+- **Activity Management:** Load multiple activities and manually register new workouts.
+- **Performance Metrics:** Calculate total distance, duration, average heart rate, speed, and pace.
+- **Calorie Estimation:** Estimate calories burned using heart-rate-based and MET-based calculation methods.
+- **VO₂ Max Evaluation:** Calculate and evaluate estimated cardiovascular fitness using age and resting heart rate.
+- **Heart Rate Zone Analysis:** Analyze workout intensity through heart rate zones.
+- **Daily Goals:** Set daily calorie-burning targets and track goal achievements.
+- **Multiple Interfaces:** Execute the application through either CLI or GUI.
+- **Input Validation:** Validate user information, activity metrics, and date formats.
 
-    ### User interactions  
-    - **Attaches listeners to all buttons and input fields** in the GUI, responding to clicks, text entries, and selections.  
-    - Controls navigation between the different cards in the interface.  
-    - Allows users to **manually add activities** through pop-up dialogs, entering details like sport, distance, time, heart rate, speed, pace, and date.  
+## Technology Stack
 
-    ### File handling  
-    - Lets the user select `.tcx` files via a file chooser.  
-    - Reads and parses the files using `XMLFileReader`.  
-    - Automatically updates the list of activities when new files are added.  
+<p align="center">
+  <a href="https://www.java.com/">
+    <img src="https://skillicons.dev/icons?i=java" width="48" alt="Java"/>
+  </a>
+  <a href="https://maven.apache.org/">
+    <img src="https://skillicons.dev/icons?i=maven" width="48" alt="Maven"/>
+  </a>
+  <a href="https://www.w3.org/XML/">
+    <img src="https://skillicons.dev/icons?i=xml" width="48" alt="XML"/>
+  </a>
+  <a href="https://git-scm.com/">
+    <img src="https://skillicons.dev/icons?i=git" width="48" alt="Git"/>
+  </a>
+</p>
 
-    ### Calculations and stats  
-    - Uses `CalorieCalculator` to compute calories for each activity based on the user’s weight, age, sex, and heart rate or MET values.  
-    - Tracks daily goal achievements and generates reports showing which days the user reached their goals.  
-    - Computes VO2max evaluations when the user provides their resting heart rate.  
-    - Dynamically updates the output table whenever activities are loaded or added manually, showing distance, time, speed, pace, heart rate, calories, and dates.
-    - Analyzes HR Zones. 
+| Technology | Purpose |
+|---|---|
+| Java 21 | Core application development and business logic |
+| Java Swing | Graphical user interface |
+| Apache Maven | Project configuration and build automation |
+| XML DOM | Parsing and processing TCX activity files |
+| Java Collections | Managing activities, laps, and trackpoints |
+| Git | Version control |
 
-    ### Validation and error handling  
-    - Ensures all numerical inputs (weight, age, goals, activity metrics) are valid.  
-    - Verifies dates are entered in the correct `YYYY-MM-DD` format.  
+## Application Architecture
 
+FitBuddy follows a layered object-oriented structure that separates data processing, business logic, user interface, and interaction management.
 
-  ## Prerequisites
-### Before running the code, make sure you have installed:
-- [Java JDK](https://www.oracle.com/java/technologies/javase-downloads.html) (version 8 or newer)
-- [Maven](https://maven.apache.org/)
-- An IDE (e.g., IntelliJ IDEA, Eclipse) or a terminal
+### 1. Application Entry Point
 
-# How to Run
-## Using Maven:
-   ### For CLI Implementation.
-   - mvn package
-   - java -jar target/CoachFitness-1.0-SNAPSHOT.jar -w WeightValue -s Sex('m' or 'f') -a AgeValue yourTCXFile.tcx
-   - **or (For advanced calorie calculation)**.
-   - java -jar target/CoachFitness-1.0-SNAPSHOT.jar -w WeightValue -s Sex('m' or 'f') -a AgeValue yourTCXFile.tcx
-### For GUI Implementation.
-   - mvn package
-   - java -jar target/CoachFitness-1.0-SNAPSHOT.jar
+**`Main`**
 
+The main entry point of the application.
 
-     
+- Determines the execution mode based on the provided command-line arguments.
+- Launches the CLI when arguments are supplied.
+- Initializes the GUI when no arguments are provided.
 
+### 2. Application Model
 
+Responsible for representing fitness activities and processing imported TCX data.
+
+| Class | Responsibility |
+|---|---|
+| `Activities` | Maintains a collection of fitness activities. |
+| `Activity` | Represents an individual workout and provides access to its metrics. |
+| `Laps` | Represents individual laps within an activity. |
+| `Tracks` | Groups trackpoints belonging to a lap. |
+| `Trackpoints` | Stores individual measurements such as time, distance, altitude, speed, and heart rate. |
+
+### 3. XML File Processing
+
+The XML processing component handles the extraction and conversion of fitness data.
+
+| Class | Responsibility |
+|---|---|
+| `ArgumentReader` | Parses CLI arguments and extracts user information and TCX file paths. |
+| `XMLFileReader` | Reads TCX files and converts XML activity nodes into application objects. |
+| `ArrayListConverter` | Generic utility for converting XML `NodeList` elements into Java collections. |
+
+The processing workflow follows this sequence:
+
+1. Read the supplied TCX file.
+2. Parse its XML structure.
+3. Extract activity information.
+4. Convert XML elements into Java objects.
+5. Organize activities into laps and trackpoints.
+6. Make the resulting data available for calculations.
+
+### 4. Calculation Engine
+
+The calculation engine provides reusable components for computing fitness metrics.
+
+**Calculator Interface**
+
+Defines a generic contract for calculation classes operating on an `Activity`.
+
+Implementations include:
+
+| Class | Description |
+|---|---|
+| `TotalDistanceCalculator` | Calculates the total distance covered. |
+| `TotalTimeCalculator` | Calculates the total activity duration. |
+| `AvgHeartRateBpmCalculator` | Computes average heart rate. |
+| `MinPaceCalculator` | Calculates the minimum pace. |
+| `MaxPaceCalculator` | Calculates the maximum pace. |
+| `CompositeCalculator` | Combines calculation operations. |
+
+### 5. Calorie Calculation
+
+**`CalorieCalculator`**
+
+Estimates the energy expenditure of a fitness activity using two different approaches.
+
+**Heart-rate-based calculation**
+
+Uses:
+- User's biological sex.
+- Age.
+- Weight.
+- Average heart rate.
+- Activity duration.
+
+The implementation uses sex-specific equations to estimate calorie expenditure.
+
+**MET-based calculation**
+
+Uses the Metabolic Equivalent of Task (MET) approach:
+
+\[
+Calories = MET \times Weight \times Duration_{hours}
+\]
+
+The `METValuesHashMap` class maintains MET values for different physical activities and provides a default MET value of 3.5 for activities without a predefined value.
+
+### 6. Cardiovascular Performance Analysis
+
+**`VO2max`**
+
+Provides functionality for estimating VO₂ Max using age and resting heart rate, estimating calories based on the calculated value, and evaluating cardiovascular performance.
+
+**`ZoneEvaluation`**
+
+Provides functionality for analyzing heart rate zones and evaluating workout intensity.
+
+### 7. Daily Goal Management
+
+**`DailyGoalAchievementLogic`**
+
+Aggregates calorie expenditure from multiple activities and organizes the results by date.
+
+- Groups activities using the `yyyy-MM-dd` date format.
+- Calculates total daily calories burned.
+- Compares daily calorie expenditure against the user's target.
+- Identifies days on which the daily goal was achieved.
+
+### 8. Graphical User Interface
+
+The GUI is implemented using Java Swing and uses `CardLayout` to organize the application workflow into separate screens.
+
+| Component | Responsibility |
+|---|---|
+| `ViewUI` | Main GUI container and navigation management. |
+| `WelcomeCard` | Initial application screen. |
+| `InputCard` | Collects user information and daily goals. |
+| `FormulaCard` | Provides calculation options. |
+| `OutputCard` | Displays activity analysis and calculated results. |
+| `LogoPanel` | Provides reusable logo and visual layout functionality. |
+| `ControllerUI` | Handles user interactions and connects the interface with application logic. |
+
+**ControllerUI** coordinates:
+- Navigation between interface screens.
+- TCX file selection and loading.
+- Manual activity registration.
+- User input validation.
+- Fitness metric calculations.
+- Dynamic updates of activity results.
+- Daily goal evaluation.
+
+## Project Structure
+
+```text
+Fit-Buddy/
+│
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── org/example/
+│       │       ├── Main.java
+│       │       │
+│       │       ├── Activities.java
+│       │       ├── Activity.java
+│       │       ├── Laps.java
+│       │       ├── Tracks.java
+│       │       ├── Trackpoints.java
+│       │       │
+│       │       ├── ArgumentReader.java
+│       │       ├── XMLFileReader.java
+│       │       ├── ArrayListConverter.java
+│       │       │
+│       │       ├── Calculator.java
+│       │       ├── CompositeCalculator.java
+│       │       ├── TotalDistanceCalculator.java
+│       │       ├── TotalTimeCalculator.java
+│       │       ├── AvgHeartRateBpmCalculator.java
+│       │       ├── MinPaceCalculator.java
+│       │       ├── MaxPaceCalculator.java
+│       │       │
+│       │       ├── CalorieCalculator.java
+│       │       ├── METValuesHashMap.java
+│       │       ├── VO2max.java
+│       │       ├── ZoneEvaluation.java
+│       │       ├── DailyGoalAchievementLogic.java
+│       │       │
+│       │       ├── ControllerUI.java
+│       │       ├── ViewUI.java
+│       │       ├── WelcomeCard.java
+│       │       ├── InputCard.java
+│       │       ├── FormulaCard.java
+│       │       ├── OutputCard.java
+│       │       ├── LogoPanel.java
+│       │       └── ConsoleOutputStream.java
+│       │
+│       └── resources/
+│           ├── FitnessLogo.png
+│           └── logo.png
+│
+├── cycling_activity_1.tcx
+├── walking_activity_1.tcx
+├── pom.xml
+└── README.md
+```
+
+## Prerequisites
+
+Before running FitBuddy, make sure you have installed:
+
+- **Java Development Kit (JDK) 21** or later.
+- **Apache Maven** 3.x.
+- Git (optional, for cloning the repository).
+
+Verify your installations:
+
+```bash
+java -version
+mvn -version
+```
+
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/AnastasisDrougas/Fit-Buddy.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd Fit-Buddy
+```
+
+Build the application using Maven:
+
+```bash
+mvn clean package
+```
+
+This generates the executable JAR file inside the `target/` directory.
+
+## Running the Application
+
+### Graphical User Interface (GUI)
+
+To launch the graphical interface:
+
+```bash
+java -jar target/CoachFitness-1.0-SNAPSHOT.jar
+```
+
+The GUI provides a guided workflow for entering user information, importing activities, selecting calculation methods, and viewing the resulting analysis.
+
+### Command-Line Interface (CLI)
+
+The CLI supports processing TCX files directly through command-line arguments.
+
+```bash
+java -jar target/CoachFitness-1.0-SNAPSHOT.jar \
+  -w 71 \
+  -s m \
+  -a 20 \
+  cycling_activity_1.tcx
+```
+
+**Arguments:**
+
+| Argument | Description |
+|---|---|
+| `-w` | User weight in kilograms. |
+| `-s` | User sex (`m` or `f`). |
+| `-a` | User age in years. |
+| `*.tcx` | One or more TCX activity files. |
+
+Example with multiple activities:
+
+```bash
+java -jar target/CoachFitness-1.0-SNAPSHOT.jar \
+  -w 71 -s m -a 20 \
+  cycling_activity_1.tcx walking_activity_1.tcx
+```
+
+## Supported Activity Data
+
+FitBuddy processes fitness information available in TCX files, including:
+
+- Activity information.
+- Lap information.
+- Trackpoint timestamps.
+- Geographic position.
+- Altitude.
+- Distance.
+- Speed.
+- Heart rate.
+- Cadence.
+- Activity duration.
+
+The available metrics depend on the information provided by the imported TCX file.
+
+## Future Improvements
+
+Potential improvements include:
+
+- Additional fitness activity formats (GPX, FIT).
+- Historical performance visualization.
+- Advanced workout statistics.
+- Exportable activity reports.
+- More comprehensive fitness evaluation.
+- Automated testing and expanded test coverage.
+
+---
+
+<p align="center">
+  <strong>FitBuddy — Track your activity. Understand your performance.</strong>
+</p>
